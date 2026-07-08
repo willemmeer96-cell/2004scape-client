@@ -9497,4 +9497,14 @@ class Game extends Client {
 console.log(`RS2 user client - release #${Client.clientversion}`);
 setupManifest();
 await setupConfiguration();
-new Game().run().then((): void => {});
+
+const game: Game = new Game();
+
+// Local dev/telemetry hook: exposes the running Game instance (localPlayer,
+// players[], npcs[], currentLevel, ...) on window for the lostcity-automation
+// gateway's injected telemetry-inject.js to read. This is a local-only debug
+// hook, not part of upstream 2004scape/Client2 -- keep it out of any build
+// meant for a shared/public server.
+(window as unknown as {__gameState: Game}).__gameState = game;
+
+game.run().then((): void => {});
